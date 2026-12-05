@@ -2,36 +2,105 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---- Design tokens as CSS variables (mirror tailwind.config.js §2) ---- */
+/* ---- Design tokens as RGB channels (consumed by tailwind.config.js) ---- */
 :root {
-  --ink: #0F172A;
-  --body: #334155;
-  --muted: #64748B;
-  --bg: #FAFAF7;
-  --surface: #FFFFFF;
-  --border: #E2E8F0;
-  --accent: #4F46E5;
-  --accent-hover: #4338CA;
-  --accent-soft: #EEF2FF;
-  --success: #059669;
-  --panel: #0B1220;
-  --panel-text: #C9D4E3;
+  color-scheme: light;
+  --ink: 15 23 42;             /* #0F172A */
+  --body: 51 65 85;            /* #334155 */
+  --muted: 100 116 139;        /* #64748B */
+  --bg: 250 250 248;           /* #FAFAF8 */
+  --surface: 255 255 255;      /* #FFFFFF */
+  --surface-alt: 241 245 249;  /* #F1F5F9 */
+  --border: 226 232 240;       /* #E2E8F0 */
+  --accent: 29 78 216;         /* #1D4ED8 */
+  --accent-hover: 30 64 175;   /* #1E40AF */
+  --accent-soft: 239 246 255;  /* #EFF6FF */
+  --success: 5 150 105;        /* #059669 */
+  --panel: 11 18 32;           /* #0B1220 */
+  --panel-text: 203 213 225;   /* #CBD5E1 */
+
+  /* Blueprint hues — light */
+  --triage: 2 132 199;         /* #0284C7 */
+  --triage-soft: 224 242 254;  /* #E0F2FE */
+  --payable: 5 150 105;        /* #059669 */
+  --payable-soft: 209 250 229; /* #D1FAE5 */
+  --prospect: 180 83 9;        /* #B45309 */
+  --prospect-soft: 254 243 199;/* #FEF3C7 */
+  --followthrough: 15 118 110; /* #0F766E */
+  --followthrough-soft: 204 251 241; /* #CCFBF1 */
+  --redline: 190 18 60;        /* #BE123C */
+  --redline-soft: 255 228 230; /* #FFE4E6 */
+  --custom: 29 78 216;         /* #1D4ED8 */
+  --custom-soft: 239 246 255;  /* #EFF6FF */
+}
+
+html.dark {
+  color-scheme: dark;
+  --ink: 248 250 252;          /* #F8FAFC */
+  --body: 203 213 225;         /* #CBD5E1 */
+  --muted: 148 163 184;        /* #94A3B8 */
+  --bg: 11 15 23;              /* #0B0F17 */
+  --surface: 17 24 39;         /* #111827 */
+  --surface-alt: 30 41 59;     /* #1E293B */
+  --border: 38 50 68;          /* #263244 */
+  --accent: 59 130 246;        /* #3B82F6 */
+  --accent-hover: 96 165 250;  /* #60A5FA */
+  --accent-soft: 23 37 84;     /* #172554 */
+  --success: 52 211 153;       /* #34D399 */
+  --panel: 6 9 17;             /* #060911 */
+  --panel-text: 203 213 225;   /* #CBD5E1 */
+
+  /* Blueprint hues — dark (high contrast on dark surfaces) */
+  --triage: 56 189 248;        /* #38BDF8 */
+  --triage-soft: 12 74 110;    /* #0C4A6E */
+  --payable: 52 211 153;       /* #34D399 */
+  --payable-soft: 6 78 59;     /* #064E3B */
+  --prospect: 251 191 36;      /* #FBBF24 */
+  --prospect-soft: 69 26 3;    /* #451A03 */
+  --followthrough: 45 212 191; /* #2DD4BF */
+  --followthrough-soft: 19 78 74; /* #134E4A */
+  --redline: 251 113 133;      /* #FB7185 */
+  --redline-soft: 76 5 25;     /* #4C0519 */
+  --custom: 96 165 250;        /* #60A5FA */
+  --custom-soft: 23 37 84;     /* #172554 */
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-bg text-body font-sans antialiased;
+    @apply bg-bg text-body font-sans antialiased overflow-x-hidden transition-colors duration-200;
     font-size: 1rem;
     line-height: 1.65;
   }
+
   h1, h2, h3 {
     @apply font-display text-ink;
   }
-  h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); letter-spacing: -0.02em; line-height: 1.05; font-weight: 700; }
-  h2 { font-size: 2rem; letter-spacing: -0.02em; font-weight: 700; }
-  h3 { font-size: 1.25rem; font-weight: 500; }
 
-  /* Focus-visible ring everywhere (a11y §6) */
+  h1 {
+    font-size: clamp(2.125rem, 4.6vw, 3.375rem);
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: clamp(1.625rem, 3vw, 2.125rem);
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  /* Focus-visible ring everywhere */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
@@ -39,37 +108,70 @@
   textarea:focus-visible,
   summary:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid rgb(var(--accent));
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1 rounded-lg font-semibold px-5 py-3 text-base transition-colors duration-150;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg font-semibold px-5 py-3 text-sm sm:text-base transition-colors duration-150 cursor-pointer;
     min-height: 44px;
   }
-  .btn:active { transform: scale(0.98); }
-  .btn-primary { @apply bg-accent text-white hover:bg-accent-hover; }
-  .btn-secondary { @apply bg-surface border border-border text-ink hover:bg-accent-soft; }
+  .btn:active {
+    transform: scale(0.985);
+  }
+  .btn-primary {
+    @apply bg-accent text-white hover:bg-accent-hover;
+  }
+  .btn-secondary {
+    @apply bg-surface border border-border text-ink hover:bg-surface-alt;
+  }
+  .btn-icon {
+    @apply inline-flex items-center justify-center rounded-lg border border-border bg-surface text-body hover:text-ink hover:bg-surface-alt transition-colors duration-150;
+    min-width: 44px;
+    min-height: 44px;
+  }
 
   .input {
-    @apply w-full rounded-lg border border-border bg-surface text-ink text-base px-4 py-3;
+    @apply w-full rounded-lg border border-border bg-bg text-ink text-base px-4 py-3 transition-colors duration-150;
     min-height: 44px;
   }
-  .input::placeholder { @apply text-muted; }
+  .input:focus {
+    @apply border-accent bg-surface;
+  }
+  .input::placeholder {
+    @apply text-muted;
+  }
 
-  .card { @apply bg-surface border border-border rounded-2xl shadow-sm; }
+  .card {
+    @apply bg-surface border border-border rounded-2xl transition-colors duration-200;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  }
+  html.dark .card {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  }
+
+  .eyebrow {
+    @apply font-mono text-xs font-medium uppercase tracking-wider text-accent;
+  }
 
   /* Visually-hidden label helper */
   .sr-only-label {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 }
 
-/* ---- Scroll-reveal (§4) ---- */
+/* ---- Scroll-reveal ---- */
 .reveal {
   opacity: 0;
   transform: translateY(12px);
@@ -80,53 +182,29 @@
   transform: none;
 }
 
-/* ---- Product-card hover top border (§4) ---- */
+/* ---- Blueprint card hover ---- */
 .agent-card {
-  border-top: 4px solid transparent;
-  transition: box-shadow 150ms ease, border-color 150ms ease;
+  border-top: 3px solid transparent;
+  transition: box-shadow 180ms ease, border-color 180ms ease, background-color 200ms ease;
 }
 .agent-card:hover {
-  box-shadow: 0 4px 6px -1px rgb(15 23 42 / 0.10), 0 2px 4px -2px rgb(15 23 42 / 0.10);
+  box-shadow: 0 8px 24px -8px rgb(15 23 42 / 0.12);
+}
+html.dark .agent-card:hover {
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.45);
 }
 
-/* ---- Native range slider styling ---- */
-input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--border);
-  outline-offset: 4px;
-}
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px; height: 22px;
-  border-radius: 9999px;
-  background: var(--accent);
-  cursor: pointer;
-  border: 3px solid #fff;
-  box-shadow: 0 1px 3px rgb(15 23 42 / 0.25);
-}
-input[type="range"]::-moz-range-thumb {
-  width: 22px; height: 22px;
-  border-radius: 9999px;
-  background: var(--accent);
-  cursor: pointer;
-  border: 3px solid #fff;
-}
-
-/* ---- FAQ accordion (native details) ---- */
-details.faq > summary { list-style: none; cursor: pointer; }
-details.faq > summary::-webkit-details-marker { display: none; }
-details.faq > summary .chev { transition: transform 150ms ease; }
-details.faq[open] > summary .chev { transform: rotate(180deg); }
-
-/* ---- Reduced motion (§4/§6) ---- */
+/* ---- Reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .agent-card { transition: none; }
-  details.faq > summary .chev { transition: none; }
-  * { scroll-behavior: auto !important; }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .agent-card {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
 }
