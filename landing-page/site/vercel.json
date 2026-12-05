@@ -3,7 +3,9 @@
   "git": {
     "deploymentEnabled": {
       "**": false,
-      "main": true
+      "main": true,
+      "*landing-page": true,
+      "**/*landing-page": true
     }
   },
   "ignoreCommand": "git diff --quiet HEAD^ HEAD ./"
