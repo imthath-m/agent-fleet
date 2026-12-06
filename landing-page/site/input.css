@@ -73,7 +73,7 @@ html.dark {
   body {
     @apply bg-bg text-body font-sans antialiased overflow-x-hidden transition-colors duration-200;
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.6;
   }
 
   h1, h2, h3 {
@@ -81,22 +81,22 @@ html.dark {
   }
 
   h1 {
-    font-size: clamp(2.125rem, 4.6vw, 3.375rem);
-    letter-spacing: -0.025em;
-    line-height: 1.08;
+    font-size: clamp(2.125rem, 4.8vw, 3.5rem);
+    letter-spacing: -0.028em;
+    line-height: 1.06;
     font-weight: 700;
   }
 
   h2 {
-    font-size: clamp(1.625rem, 3vw, 2.125rem);
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
     letter-spacing: -0.02em;
     line-height: 1.18;
     font-weight: 700;
   }
 
   h3 {
-    font-size: 1.1875rem;
-    line-height: 1.35;
+    font-size: 1.125rem;
+    line-height: 1.3;
     font-weight: 600;
   }
 
@@ -116,20 +116,26 @@ html.dark {
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg font-semibold px-5 py-3 text-sm sm:text-base transition-colors duration-150 cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg font-semibold px-5 py-3 text-sm sm:text-base transition-all duration-150 cursor-pointer;
     min-height: 44px;
   }
+  .btn:hover {
+    transform: translateY(-1px);
+  }
   .btn:active {
-    transform: scale(0.985);
+    transform: translateY(0) scale(0.985);
   }
   .btn-primary {
-    @apply bg-accent text-white hover:bg-accent-hover;
+    @apply bg-accent text-white hover:bg-accent-hover shadow-sm;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 6px 18px -6px rgb(var(--accent) / 0.55);
   }
   .btn-secondary {
     @apply bg-surface border border-border text-ink hover:bg-surface-alt;
   }
   .btn-icon {
-    @apply inline-flex items-center justify-center rounded-lg border border-border bg-surface text-body hover:text-ink hover:bg-surface-alt transition-colors duration-150;
+    @apply inline-flex items-center justify-center rounded-lg border border-border bg-surface text-body hover:text-ink hover:bg-surface-alt transition-all duration-150;
     min-width: 44px;
     min-height: 44px;
   }
@@ -153,8 +159,59 @@ html.dark {
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
   }
 
+  /* Tactile, discoverable card that clearly pops out on hover/focus */
+  .interactive-card {
+    @apply bg-surface border border-border rounded-2xl text-left w-full cursor-pointer select-none;
+    box-shadow: 0 1px 3px rgb(15 23 42 / 0.05);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 180ms ease,
+                background-color 180ms ease;
+  }
+  html.dark .interactive-card {
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  }
+  .interactive-card:hover {
+    transform: translateY(-3px);
+    border-color: rgb(var(--accent) / 0.45);
+    box-shadow: 0 12px 28px -10px rgb(15 23 42 / 0.14), 0 4px 10px -4px rgb(15 23 42 / 0.06);
+  }
+  html.dark .interactive-card:hover {
+    border-color: rgb(var(--accent) / 0.55);
+    box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(var(--accent) / 0.15);
+  }
+  .interactive-card:active {
+    transform: translateY(-1px) scale(0.992);
+  }
+
+  /* Info / expand indicator badge inside interactive cards */
+  .discover-pill {
+    @apply inline-flex items-center justify-center w-7 h-7 rounded-full border border-border bg-surface-alt text-muted transition-all duration-150 shrink-0;
+  }
+  .interactive-card:hover .discover-pill,
+  .interactive-card[aria-expanded="true"] .discover-pill {
+    @apply border-accent/40 bg-accent-soft text-accent;
+  }
+  .interactive-card[aria-expanded="true"] .discover-icon-plus {
+    transform: rotate(45deg);
+  }
+  .interactive-card:hover .discover-arrow {
+    transform: translateX(3px);
+  }
+
   .eyebrow {
     @apply font-mono text-xs font-medium uppercase tracking-wider text-accent;
+  }
+
+  /* Modal tab buttons */
+  .modal-tab {
+    @apply rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors duration-150 cursor-pointer;
+  }
+  .modal-tab[aria-selected="true"] {
+    @apply bg-accent text-white;
+  }
+  .modal-tab[aria-selected="false"] {
+    @apply bg-surface-alt text-body hover:text-ink;
   }
 
   /* Visually-hidden label helper */
@@ -171,27 +228,30 @@ html.dark {
   }
 }
 
+/* ---- Smooth inline progressive disclosure ---- */
+.expand-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  opacity: 0;
+}
+.expand-wrap[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.expand-inner {
+  overflow: hidden;
+}
+
 /* ---- Scroll-reveal ---- */
 .reveal {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 350ms ease-out, transform 350ms ease-out;
+  transform: translateY(10px);
+  transition: opacity 320ms ease-out, transform 320ms ease-out;
 }
 .reveal.revealed {
   opacity: 1;
   transform: none;
-}
-
-/* ---- Blueprint card hover ---- */
-.agent-card {
-  border-top: 3px solid transparent;
-  transition: box-shadow 180ms ease, border-color 180ms ease, background-color 200ms ease;
-}
-.agent-card:hover {
-  box-shadow: 0 8px 24px -8px rgb(15 23 42 / 0.12);
-}
-html.dark .agent-card:hover {
-  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.45);
 }
 
 /* ---- Reduced motion ---- */
@@ -201,8 +261,12 @@ html.dark .agent-card:hover {
     transform: none;
     transition: none;
   }
-  .agent-card {
-    transition: none;
+  .interactive-card,
+  .btn,
+  .expand-wrap,
+  .discover-pill {
+    transition: none !important;
+    transform: none !important;
   }
   html {
     scroll-behavior: auto !important;

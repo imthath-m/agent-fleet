@@ -1,7 +1,7 @@
 /* Fleet — modular landing page content configuration.
- * Keep all copy, example agents, engagement steps, verticals, guarantees,
- * and sample-run payloads here so vertical pages (e.g. /logistics) or
- * interactive demos can reuse and extend the same data model.
+ * Each item carries a concise default summary (visible on load) and rich
+ * details (revealed on tap/click) so the page stays minimal while serving
+ * both quick scanners and visitors exploring what AI agents can automate.
  */
 (function (global) {
   "use strict";
@@ -14,39 +14,15 @@
       copyright: "© 2026 Fleet. B2B AI Automation & Agent Engineering."
     },
 
-    nav: {
-      links: [
-        { label: "Solutions", href: "#solutions" },
-        { label: "How We Work", href: "#how-we-work" },
-        { label: "Industries", href: "#industries" },
-        { label: "Contact", href: "#contact" }
-      ],
-      cta: { label: "Book a Workflow Audit", href: "#contact" }
-    },
-
-    hero: {
-      eyebrow: "B2B AI Automation & Agent Engineering",
-      headline: "Eliminate manual back-office work with custom AI agents built into your existing tools.",
-      subheadline:
-        "We embed with operations-heavy teams to automate repetitive email, PDF, spreadsheet, CRM, and ERP workflows. Our engineering team handles discovery, integration, testing, and ongoing reliability—with zero new software for your team to learn.",
-      primaryCta: { label: "Book a Workflow Audit", href: "#contact" },
-      secondaryCta: { label: "See Example Agents", href: "#solutions" },
-      toolsNote: "Deploys directly into Gmail, Outlook, Excel, Google Sheets, ERPs, CRMs, Slack, and WhatsApp."
-    },
-
     solutions: {
-      id: "solutions",
-      eyebrow: "Production Blueprints",
-      heading: "Example agents we customize and deploy",
-      subheading:
-        "Every engagement starts from battle-tested blueprints and is wired directly into your real systems, rules, and approval chains. Need something specific? We build custom agents for any repetitive computer-based workflow.",
       agents: [
         {
           id: "triage",
           name: "Triage",
-          category: "Support & Inbox Ops",
+          category: "Support & Inbox",
           hue: "triage",
           badge: "Blueprint",
+          shortSummary: "Drafts cited replies to routine emails & tickets; escalates exceptions.",
           headline: "Answers routine inbound emails and tickets using your own policies—and routes exceptions to your team.",
           pipeline: ["classify", "draft + cite", "safe actions", "escalate"],
           outcomes: [
@@ -63,6 +39,7 @@
           category: "Finance & AP",
           hue: "payable",
           badge: "Blueprint",
+          shortSummary: "Extracts PDF invoices, matches POs, and flags duplicates before posting.",
           headline: "Reads vendor PDFs, validates line items against purchase orders, catches duplicates, and prepares entries for your books.",
           pipeline: ["extract PDF", "match PO + math", "flag duplicates", "approve"],
           outcomes: [
@@ -75,9 +52,10 @@
         {
           id: "prospect",
           name: "Prospect",
-          category: "Sales & Account Research",
+          category: "Sales Research",
           hue: "prospect",
           badge: "Blueprint",
+          shortSummary: "Researches accounts with sources, scores fit, and drafts outreach for review.",
           headline: "Researches inbound and target accounts, scores fit against your criteria, and drafts personalized outreach for review.",
           pipeline: ["research", "score fit", "draft w/ sources", "you approve"],
           outcomes: [
@@ -90,9 +68,10 @@
         {
           id: "followthrough",
           name: "Follow-Through",
-          category: "Operations & Coordination",
+          category: "Ops & Meetings",
           hue: "followthrough",
           badge: "Blueprint",
+          shortSummary: "Turns meetings into owned tasks and flags overdue commitments.",
           headline: "Turns client and internal meetings into owned action items, updates trackers, and flags overdue commitments.",
           pipeline: ["transcript in", "extract actions", "track carry-overs", "send digest"],
           outcomes: [
@@ -105,9 +84,10 @@
         {
           id: "redline",
           name: "Redline",
-          category: "Procurement & Legal Review",
+          category: "Contract Review",
           hue: "redline",
           badge: "Blueprint",
+          shortSummary: "First-pass NDA & contract checks against your playbook with clause citations.",
           headline: "Runs first-pass reviews of NDAs, vendor contracts, and MSAs against your playbook—citing every clause and rule.",
           pipeline: ["parse clauses", "check playbook", "rank risks + cite", "human review"],
           outcomes: [
@@ -121,9 +101,10 @@
         {
           id: "custom",
           name: "Custom Workflow Agent",
-          category: "Tailored Operations",
+          category: "Tailored Build",
           hue: "custom",
-          badge: "Custom Build",
+          badge: "Custom",
+          shortSummary: "Built from scratch for any repetitive computer-based workflow in your stack.",
           headline: "We design and deploy custom agents tailored to any repetitive, rules-heavy workflow your team runs on a computer.",
           pipeline: ["map SOP", "connect tools", "test on real cases", "deploy + monitor"],
           outcomes: [
@@ -131,36 +112,34 @@
             { lead: "Works inside your stack.", body: "Connects to legacy ERPs, shared inboxes, spreadsheets, portals, and internal databases via APIs or controlled automation." },
             { lead: "Expand as you see ROI.", body: "Start with one high-friction bottleneck and add additional agents on the same monitored foundation." }
           ],
-          isCustom: true,
-          ctaLabel: "Scope a Custom Workflow →"
+          isCustom: true
         }
       ]
     },
 
     howWeWork: {
-      id: "how-we-work",
-      eyebrow: "Engagement Model",
-      heading: "How we take a workflow from manual to automated",
-      subheading: "A structured, low-disruption engineering engagement—no multi-month consulting decks and no half-baked prototypes.",
       steps: [
         {
           number: "01",
           title: "Workflow Audit",
           duration: "1 Week",
+          shortSummary: "Map bottlenecks and deliver a clear ROI blueprint.",
           description:
-            "We shadow your team, map where hours are lost across emails, PDFs, and spreadsheets, and deliver a concrete ROI blueprint with target workflows and fixed build scope."
+            "We shadow your team, trace where hours are lost across emails, PDFs, and spreadsheets, and deliver a concrete ROI blueprint with target workflows and fixed build scope."
         },
         {
           number: "02",
           title: "Build & Integrate",
           duration: "2–4 Weeks",
+          shortSummary: "Deploy agents into your tools with approval gates.",
           description:
-            "Our engineers build, test against your historical cases, and deploy production agents directly into your existing tools with human-in-the-loop approval gates."
+            "Our engineers build, test against your historical cases, and deploy production agents directly into your existing tools with human-in-the-loop approvals."
         },
         {
           number: "03",
           title: "Monitor & Scale",
           duration: "Ongoing",
+          shortSummary: "Track accuracy, control costs, and add workflows.",
           description:
             "We run continuous accuracy checks, control operating costs, handle edge cases as your business changes, and expand automation to the next bottleneck."
         }
@@ -168,15 +147,11 @@
     },
 
     industries: {
-      id: "industries",
-      eyebrow: "Who We Work With",
-      heading: "Built for lean teams buried in operational busywork",
-      subheading:
-        "We partner with non-IT knowledge-work businesses where skilled people spend hours every day moving information between inboxes, documents, and business software.",
       verticals: [
         {
           slug: "logistics",
           name: "Logistics & Procurement",
+          shortSummary: "Carrier invoices, supplier quotes, and ERP updates.",
           summary: "Freight brokers, 3PLs, distributors, and purchasing teams handling high-volume documents and status updates.",
           tasks: [
             "Reconciling carrier invoices against bills of lading, rate sheets, and delivery confirmations.",
@@ -186,6 +161,7 @@
         {
           slug: "operations",
           name: "Operations & Admin",
+          shortSummary: "Shared inbox triage, tickets, and meeting follow-ups.",
           summary: "Multi-location businesses, property managers, and lean back-office teams coordinating across channels.",
           tasks: [
             "Triaging shared inboxes and WhatsApp/Slack requests into structured tickets with drafted replies.",
@@ -195,6 +171,7 @@
         {
           slug: "finance",
           name: "Finance & Accounting",
+          shortSummary: "Invoice extraction, PO matching, and duplicate checks.",
           summary: "Controllers, AP/AR teams, and bookkeeping firms processing recurring bills, statements, and approvals.",
           tasks: [
             "Extracting line items from PDF invoices, verifying totals against POs, and flagging duplicates before ledger entry.",
@@ -204,6 +181,7 @@
         {
           slug: "agencies",
           name: "Agencies & Services",
+          shortSummary: "Lead dossiers, CRM hygiene, and first-pass NDA review.",
           summary: "Consultancies, staffing firms, and B2B service teams balancing client delivery with admin overhead.",
           tasks: [
             "Building cited prospect dossiers and CRM updates before every sales call.",
@@ -214,33 +192,32 @@
     },
 
     production: {
-      id: "production",
-      eyebrow: "Built for Production",
-      heading: "Engineered for reliability, not demos",
-      subheading:
-        "AI tools fail in business operations when they guess quietly or break without warning. Every Fleet deployment enforces four production guarantees.",
       guarantees: [
         {
           tag: "Approval Gates",
           title: "Human-in-the-loop approvals",
+          shortSummary: "High-stakes actions always pause for your sign-off.",
           description:
             "Payments, refunds, external emails, and contract changes never fire unsupervised. Approval thresholds are enforced in code—your team stays in command."
         },
         {
           tag: "Traceability",
           title: "Full audit trails",
+          shortSummary: "Every read, decision, and action is logged with sources.",
           description:
             "Every document read, rule checked, draft written, and action taken is logged with timestamps and sources. When someone asks why an agent did something, you have the exact record."
         },
         {
           tag: "Security",
           title: "Strict data isolation",
+          shortSummary: "Isolated infrastructure; never used to train shared models.",
           description:
             "Your emails, PDFs, and operational records stay isolated in dedicated cloud infrastructure. Your company data is never shared across clients or used to train public models."
         },
         {
           tag: "Accountability",
-          title: "Measurable accuracy & cost tracking",
+          title: "Accuracy & cost tracking",
+          shortSummary: "Tested on real cases with clear monthly ROI reporting.",
           description:
             "Every agent is benchmarked on real historical examples before launch and monitored continuously after go-live—with transparent reporting on accuracy, hours saved, and run cost."
         }
@@ -248,16 +225,6 @@
     },
 
     contact: {
-      id: "contact",
-      eyebrow: "Start With a Workflow Audit",
-      heading: "Tell us where your team loses hours every week",
-      subheading:
-        "Share your highest-friction manual process. Our engineering team will review it and reply within one business day to schedule a focused 30-minute discovery call.",
-      highlights: [
-        "No commitment or software migration required",
-        "Speak directly with the engineers who build your agents",
-        "Clear ROI estimate and 1-week audit scope before any build"
-      ],
       submitLabel: "Book a Workflow Audit",
       successMessage: "Request received. Our engineering team will review your workflow and reply within one business day.",
       errorMessage: "Something went wrong sending your request. Please try again or email us directly."

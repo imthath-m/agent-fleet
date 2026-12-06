@@ -1,8 +1,9 @@
 /* Fleet landing page — vanilla JS:
- * - Modular section rendering from window.FLEET_CONTENT (data/content.js)
+ * - Minimalist, tactile cards with progressive disclosure from window.FLEET_CONTENT
+ * - Tabbed Agent Detail + Sample Trace modal for Solutions cards
+ * - Smooth inline expand/collapse cards for Steps, Industries, and Guarantees
  * - Light/Dark theme toggle with prefers-color-scheme default + localStorage persistence
- * - Responsive mobile menu
- * - Scroll-reveal, sample-run modal, and Formspree AJAX form capture
+ * - Responsive mobile menu & Formspree AJAX form capture
  */
 (function () {
   "use strict";
@@ -25,6 +26,14 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
+
+  var PLUS_ICON =
+    '<svg class="discover-icon-plus w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>';
+
+  var ARROW_ICON =
+    '<svg class="discover-arrow w-3.5 h-3.5 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
 
   /* ============================ THEME TOGGLE ============================ */
   var themeToggle = document.getElementById("theme-toggle");
@@ -105,7 +114,7 @@
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  /* ============================ RENDER MODULAR SECTIONS ============================ */
+  /* ============================ RENDER COMPACT TACTILE CARDS ============================ */
   function renderSolutions() {
     var grid = document.getElementById("solutions-grid");
     if (!grid) return;
@@ -113,68 +122,26 @@
     grid.innerHTML = CONTENT.solutions.agents
       .map(function (agent) {
         var hue = agent.hue;
-        var pipelineHtml = agent.pipeline
-          .map(function (step, idx) {
-            var sep = idx < agent.pipeline.length - 1 ? '<span class="text-muted" aria-hidden="true">→</span>' : "";
-            return (
-              '<span class="rounded-md bg-' + hue + '-soft text-' + hue + ' px-2 py-1">' +
-              escapeHtml(step) +
-              "</span>" +
-              sep
-            );
-          })
-          .join("");
-
-        var outcomesHtml = agent.outcomes
-          .map(function (item) {
-            return (
-              '<li><strong class="text-ink font-semibold">' +
-              escapeHtml(item.lead) +
-              "</strong> " +
-              escapeHtml(item.body) +
-              "</li>"
-            );
-          })
-          .join("");
-
-        var footnoteHtml = agent.footnote
-          ? '<p class="mt-4 text-xs text-muted">' + escapeHtml(agent.footnote) + "</p>"
-          : "";
-
-        var actionsHtml = "";
-        if (agent.isCustom) {
-          actionsHtml =
-            '<button type="button" class="text-sm font-semibold text-accent hover:underline underline-offset-4" data-scope-workflow="custom">' +
-            escapeHtml(agent.ctaLabel || "Scope a Custom Workflow →") +
-            "</button>";
-        } else {
-          actionsHtml =
-            '<button type="button" class="text-sm font-semibold text-' + hue + ' hover:underline underline-offset-4" data-sample="' + escapeHtml(agent.id) + '">See a sample run →</button>' +
-            (agent.liveDemoHref
-              ? '<a href="' + escapeHtml(agent.liveDemoHref) + '" class="text-sm font-medium text-muted hover:text-ink hover:underline underline-offset-4">Try live trace →</a>'
-              : "") +
-            '<button type="button" class="ml-auto text-sm font-medium text-muted hover:text-ink hover:underline underline-offset-4" data-scope-workflow="' + escapeHtml(agent.id) + '">Customize for us</button>';
-        }
-
-        var customHighlight = agent.isCustom ? " border-accent/40 bg-accent-soft/20" : "";
+        var customTint = agent.isCustom ? " border-accent/40 bg-accent-soft/20" : "";
+        var hintLabel = agent.isCustom ? "See custom scope" : "Details & trace";
 
         return (
-          '<article id="card-' + escapeHtml(agent.id) + '" class="card agent-card p-6 sm:p-8 flex flex-col reveal hover:border-t-' + hue + customHighlight + '">' +
-          '<div class="flex items-start justify-between gap-3">' +
-          '<span class="inline-flex items-center gap-2 rounded-full bg-' + hue + '-soft text-' + hue + ' px-3 py-1 text-xs sm:text-sm font-medium">' +
+          '<button type="button" id="card-' + escapeHtml(agent.id) + '" class="interactive-card p-6 flex flex-col justify-between gap-5 reveal' + customTint + '" data-agent-open="' + escapeHtml(agent.id) + '">' +
+          '<div>' +
+          '<div class="flex items-center justify-between gap-2">' +
+          '<span class="inline-flex items-center gap-2 rounded-full bg-' + hue + '-soft text-' + hue + ' px-2.5 py-1 text-xs font-medium">' +
           '<span class="w-2 h-2 rounded-full bg-' + hue + ' shrink-0" aria-hidden="true"></span>' +
-          escapeHtml(agent.name) + " · " + escapeHtml(agent.category) +
-          "</span>" +
-          '<span class="font-mono text-xs text-muted whitespace-nowrap mt-1">' + escapeHtml(agent.badge) + "</span>" +
-          "</div>" +
-          '<h3 class="mt-4 text-ink">' + escapeHtml(agent.headline) + "</h3>" +
-          '<div class="mt-4 flex flex-wrap items-center gap-1.5 font-mono text-xs">' + pipelineHtml + "</div>" +
-          '<ul class="mt-5 space-y-2.5 text-sm text-body">' + outcomesHtml + "</ul>" +
-          footnoteHtml +
-          '<div class="mt-auto pt-6 border-t border-border/70 mt-6 flex items-center flex-wrap gap-4">' +
-          actionsHtml +
-          "</div>" +
-          "</article>"
+          escapeHtml(agent.category) +
+          '</span>' +
+          '<span class="discover-pill" aria-hidden="true">' + ARROW_ICON + '</span>' +
+          '</div>' +
+          '<h3 class="mt-4 text-ink text-lg">' + escapeHtml(agent.name) + '</h3>' +
+          '<p class="mt-1.5 text-sm text-body">' + escapeHtml(agent.shortSummary) + '</p>' +
+          '</div>' +
+          '<span class="inline-flex items-center gap-1.5 text-xs font-medium text-' + hue + '">' +
+          escapeHtml(hintLabel) +
+          '</span>' +
+          '</button>'
         );
       })
       .join("");
@@ -185,16 +152,25 @@
     if (!grid) return;
 
     grid.innerHTML = CONTENT.howWeWork.steps
-      .map(function (step) {
+      .map(function (step, idx) {
+        var panelId = "step-panel-" + idx;
         return (
-          '<div class="card p-6 sm:p-8 flex flex-col reveal">' +
-          '<div class="flex items-baseline justify-between gap-3">' +
-          '<span class="font-mono text-2xl sm:text-3xl font-bold text-accent">' + escapeHtml(step.number) + "</span>" +
-          '<span class="font-mono text-xs rounded-md bg-accent-soft text-accent px-2.5 py-1">' + escapeHtml(step.duration) + "</span>" +
-          "</div>" +
-          '<h3 class="mt-4 text-ink">' + escapeHtml(step.title) + "</h3>" +
-          '<p class="mt-3 text-sm sm:text-base text-body">' + escapeHtml(step.description) + "</p>" +
-          "</div>"
+          '<button type="button" class="interactive-card p-6 flex flex-col reveal" data-expand-card aria-expanded="false" aria-controls="' + panelId + '">' +
+          '<div class="flex items-center justify-between gap-3 w-full">' +
+          '<div class="flex items-center gap-2.5">' +
+          '<span class="font-mono text-xl font-bold text-accent">' + escapeHtml(step.number) + '</span>' +
+          '<span class="font-mono text-xs rounded-md bg-accent-soft text-accent px-2 py-0.5">' + escapeHtml(step.duration) + '</span>' +
+          '</div>' +
+          '<span class="discover-pill" aria-hidden="true">' + PLUS_ICON + '</span>' +
+          '</div>' +
+          '<h3 class="mt-4 text-ink">' + escapeHtml(step.title) + '</h3>' +
+          '<p class="mt-1.5 text-sm text-body">' + escapeHtml(step.shortSummary) + '</p>' +
+          '<div id="' + panelId + '" class="expand-wrap w-full" data-open="false">' +
+          '<div class="expand-inner">' +
+          '<p class="mt-4 pt-4 border-t border-border text-sm text-body leading-relaxed">' + escapeHtml(step.description) + '</p>' +
+          '</div>' +
+          '</div>' +
+          '</button>'
         );
       })
       .join("");
@@ -206,23 +182,36 @@
 
     grid.innerHTML = CONTENT.industries.verticals
       .map(function (v) {
+        var panelId = "vertical-panel-" + escapeHtml(v.slug);
         var tasksHtml = v.tasks
           .map(function (task) {
             return (
               '<li class="flex items-start gap-2.5">' +
               '<span class="text-accent font-bold mt-0.5 shrink-0" aria-hidden="true">→</span>' +
-              "<span>" + escapeHtml(task) + "</span>" +
-              "</li>"
+              '<span>' + escapeHtml(task) + '</span>' +
+              '</li>'
             );
           })
           .join("");
 
         return (
-          '<article class="card p-6 sm:p-8 flex flex-col reveal" data-vertical="' + escapeHtml(v.slug) + '">' +
-          '<h3 class="text-ink text-xl">' + escapeHtml(v.name) + "</h3>" +
-          '<p class="mt-2 text-sm text-muted">' + escapeHtml(v.summary) + "</p>" +
-          '<ul class="mt-5 space-y-3 text-sm text-body">' + tasksHtml + "</ul>" +
-          "</article>"
+          '<button type="button" class="interactive-card p-6 flex flex-col reveal" data-expand-card data-vertical="' + escapeHtml(v.slug) + '" aria-expanded="false" aria-controls="' + panelId + '">' +
+          '<div class="flex items-start justify-between gap-3 w-full">' +
+          '<div>' +
+          '<h3 class="text-ink text-lg">' + escapeHtml(v.name) + '</h3>' +
+          '<p class="mt-1.5 text-sm text-body">' + escapeHtml(v.shortSummary) + '</p>' +
+          '</div>' +
+          '<span class="discover-pill mt-0.5" aria-hidden="true">' + PLUS_ICON + '</span>' +
+          '</div>' +
+          '<div id="' + panelId + '" class="expand-wrap w-full" data-open="false">' +
+          '<div class="expand-inner">' +
+          '<div class="mt-4 pt-4 border-t border-border space-y-3">' +
+          '<p class="text-xs text-muted">' + escapeHtml(v.summary) + '</p>' +
+          '<ul class="space-y-2.5 text-sm text-body">' + tasksHtml + '</ul>' +
+          '</div>' +
+          '</div>' +
+          '</div>' +
+          '</button>'
         );
       })
       .join("");
@@ -233,15 +222,24 @@
     if (!grid) return;
 
     grid.innerHTML = CONTENT.production.guarantees
-      .map(function (g) {
+      .map(function (g, idx) {
+        var panelId = "guarantee-panel-" + idx;
         return (
-          '<div class="card p-6 sm:p-7 reveal">' +
-          '<span class="inline-block font-mono text-xs text-accent bg-accent-soft rounded-md px-2.5 py-1">' +
-          escapeHtml(g.tag) +
-          "</span>" +
-          '<h3 class="mt-4 text-ink">' + escapeHtml(g.title) + "</h3>" +
-          '<p class="mt-2.5 text-sm sm:text-base text-body">' + escapeHtml(g.description) + "</p>" +
-          "</div>"
+          '<button type="button" class="interactive-card p-6 flex flex-col reveal" data-expand-card aria-expanded="false" aria-controls="' + panelId + '">' +
+          '<div class="flex items-start justify-between gap-3 w-full">' +
+          '<div>' +
+          '<span class="inline-block font-mono text-xs text-accent bg-accent-soft rounded-md px-2 py-0.5">' + escapeHtml(g.tag) + '</span>' +
+          '<h3 class="mt-3 text-ink">' + escapeHtml(g.title) + '</h3>' +
+          '<p class="mt-1.5 text-sm text-body">' + escapeHtml(g.shortSummary) + '</p>' +
+          '</div>' +
+          '<span class="discover-pill mt-0.5" aria-hidden="true">' + PLUS_ICON + '</span>' +
+          '</div>' +
+          '<div id="' + panelId + '" class="expand-wrap w-full" data-open="false">' +
+          '<div class="expand-inner">' +
+          '<p class="mt-4 pt-4 border-t border-border text-sm text-body leading-relaxed">' + escapeHtml(g.description) + '</p>' +
+          '</div>' +
+          '</div>' +
+          '</button>'
         );
       })
       .join("");
@@ -261,7 +259,7 @@
       function (entries) {
         entries.forEach(function (e, i) {
           if (e.isIntersecting) {
-            setTimeout(function () { e.target.classList.add("revealed"); }, (i % 4) * 55);
+            setTimeout(function () { e.target.classList.add("revealed"); }, (i % 4) * 50);
             io.unobserve(e.target);
           }
         });
@@ -271,46 +269,43 @@
     reveals.forEach(function (el) { io.observe(el); });
   }
 
-  /* ============================ SCOPE WORKFLOW SHORTCUT ============================ */
-  function jumpToAuditForm(blueprintId) {
-    var fieldBp = document.getElementById("field-blueprint");
-    if (fieldBp) fieldBp.value = blueprintId || "";
-    var contact = document.getElementById("contact");
-    if (contact) contact.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-    var nameInput = document.getElementById("field-name");
-    if (nameInput) {
-      setTimeout(function () { nameInput.focus(); }, reduceMotion ? 0 : 350);
-    }
-    track("cta_click", { source_cta: "blueprint_scope", blueprint: blueprintId || "general" });
+  /* ============================ INLINE EXPAND CARDS ============================ */
+  function toggleExpandCard(card) {
+    var expanded = card.getAttribute("aria-expanded") === "true";
+    var next = !expanded;
+    card.setAttribute("aria-expanded", next ? "true" : "false");
+    var panelId = card.getAttribute("aria-controls");
+    var panel = panelId ? document.getElementById(panelId) : card.querySelector(".expand-wrap");
+    if (panel) panel.setAttribute("data-open", next ? "true" : "false");
   }
 
-  document.addEventListener("click", function (e) {
-    var scopeBtn = e.target.closest("[data-scope-workflow]");
-    if (scopeBtn) {
-      jumpToAuditForm(scopeBtn.getAttribute("data-scope-workflow"));
-      return;
-    }
-
-    var sampleBtn = e.target.closest("[data-sample]");
-    if (sampleBtn) {
-      openModal(sampleBtn.getAttribute("data-sample"));
-      return;
-    }
-
-    var ctaEl = e.target.closest("[data-cta]");
-    if (ctaEl) {
-      track("cta_click", { source_cta: ctaEl.getAttribute("data-cta") });
-    }
-  });
-
-  /* ============================ SAMPLE-RUN MODAL ============================ */
+  /* ============================ AGENT DETAIL MODAL ============================ */
   var modal = document.getElementById("modal");
-  var modalBody = document.getElementById("modal-body");
-  var modalName = modal ? modal.querySelector("[data-modal-name]") : null;
-  var modalCtaText = modal ? modal.querySelector("[data-modal-cta-text]") : null;
+  var modalBadge = document.getElementById("modal-badge");
+  var modalTabs = document.getElementById("modal-tabs");
+  var tabOverview = document.getElementById("tab-overview");
+  var tabTrace = document.getElementById("tab-trace");
+  var paneOverview = document.getElementById("pane-overview");
+  var paneTrace = document.getElementById("pane-trace");
+  var modalTitle = document.getElementById("modal-title");
+  var modalPipeline = document.getElementById("modal-pipeline");
+  var modalOutcomes = document.getElementById("modal-outcomes");
+  var modalFootnote = document.getElementById("modal-footnote");
+  var modalLiveWrap = document.getElementById("modal-live-wrap");
+  var modalLiveLink = document.getElementById("modal-live-link");
+  var modalTraceBody = document.getElementById("modal-trace-body");
+  var modalCtaText = document.getElementById("modal-cta-text");
   var modalBookBtn = document.getElementById("modal-book-btn");
-  var activeSampleId = null;
+  var activeAgentId = null;
   var lastFocused = null;
+
+  function setModalTab(tabName) {
+    var isTrace = tabName === "trace";
+    if (tabOverview) tabOverview.setAttribute("aria-selected", isTrace ? "false" : "true");
+    if (tabTrace) tabTrace.setAttribute("aria-selected", isTrace ? "true" : "false");
+    if (paneOverview) paneOverview.classList.toggle("hidden", isTrace);
+    if (paneTrace) paneTrace.classList.toggle("hidden", !isTrace);
+  }
 
   function buildSampleTrace(sample) {
     var frag = document.createDocumentFragment();
@@ -340,20 +335,83 @@
     return frag;
   }
 
-  function openModal(sampleId) {
-    var sample = CONTENT.samples[sampleId];
-    if (!modal || !sample) return;
-    activeSampleId = sampleId;
-    modalBody.innerHTML = "";
-    modalBody.appendChild(buildSampleTrace(sample));
-    if (modalName) modalName.textContent = sample.name;
-    if (modalCtaText) modalCtaText.textContent = "Want this customized for your " + sample.noun + "?";
+  function findAgent(id) {
+    for (var i = 0; i < CONTENT.solutions.agents.length; i++) {
+      if (CONTENT.solutions.agents[i].id === id) return CONTENT.solutions.agents[i];
+    }
+    return null;
+  }
+
+  function openAgentModal(agentId) {
+    var agent = findAgent(agentId);
+    if (!modal || !agent) return;
+    activeAgentId = agentId;
+
+    var hue = agent.hue;
+    modalBadge.innerHTML =
+      '<span class="inline-flex items-center gap-2 rounded-full bg-' + hue + '-soft text-' + hue + ' px-3 py-1 text-xs sm:text-sm font-medium">' +
+      '<span class="w-2 h-2 rounded-full bg-' + hue + ' shrink-0" aria-hidden="true"></span>' +
+      escapeHtml(agent.name) + ' · ' + escapeHtml(agent.category) +
+      '</span>';
+
+    modalTitle.textContent = agent.headline;
+
+    modalPipeline.innerHTML = agent.pipeline
+      .map(function (step, idx) {
+        var sep = idx < agent.pipeline.length - 1 ? '<span class="text-muted" aria-hidden="true">→</span>' : "";
+        return (
+          '<span class="rounded-md bg-' + hue + '-soft text-' + hue + ' px-2 py-1">' +
+          escapeHtml(step) +
+          '</span>' +
+          sep
+        );
+      })
+      .join("");
+
+    modalOutcomes.innerHTML = agent.outcomes
+      .map(function (item) {
+        return (
+          '<li><strong class="text-ink font-semibold">' +
+          escapeHtml(item.lead) +
+          '</strong> ' +
+          escapeHtml(item.body) +
+          '</li>'
+        );
+      })
+      .join("");
+
+    if (agent.footnote) {
+      modalFootnote.textContent = agent.footnote;
+      modalFootnote.classList.remove("hidden");
+    } else {
+      modalFootnote.classList.add("hidden");
+    }
+
+    if (agent.liveDemoHref) {
+      modalLiveLink.setAttribute("href", agent.liveDemoHref);
+      modalLiveWrap.classList.remove("hidden");
+    } else {
+      modalLiveWrap.classList.add("hidden");
+    }
+
+    var sample = CONTENT.samples[agentId];
+    if (sample && agent.hasSample) {
+      modalTabs.classList.remove("hidden");
+      modalTraceBody.innerHTML = "";
+      modalTraceBody.appendChild(buildSampleTrace(sample));
+      modalCtaText.textContent = "Want this customized for your " + sample.noun + "?";
+    } else {
+      modalTabs.classList.add("hidden");
+      modalCtaText.textContent = "Have a repetitive workflow in mind? Let's scope it.";
+    }
+
+    setModalTab("overview");
     lastFocused = document.activeElement;
     modal.classList.remove("hidden");
     document.body.style.overflow = "hidden";
     var closeBtn = modal.querySelector("[data-modal-close]");
     if (closeBtn) closeBtn.focus();
-    track("sample_open", { blueprint: sampleId });
+    track("agent_detail_open", { blueprint: agentId });
   }
 
   function closeModal() {
@@ -361,6 +419,26 @@
     modal.classList.add("hidden");
     document.body.style.overflow = "";
     if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  function jumpToAuditForm(blueprintId) {
+    var fieldBp = document.getElementById("field-blueprint");
+    if (fieldBp) fieldBp.value = blueprintId || "";
+    var contact = document.getElementById("contact");
+    if (contact) contact.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    var nameInput = document.getElementById("field-name");
+    if (nameInput) {
+      setTimeout(function () { nameInput.focus(); }, reduceMotion ? 0 : 350);
+    }
+    track("cta_click", { source_cta: "modal_audit", blueprint: blueprintId || "general" });
+  }
+
+  if (tabOverview) tabOverview.addEventListener("click", function () { setModalTab("overview"); });
+  if (tabTrace) {
+    tabTrace.addEventListener("click", function () {
+      setModalTab("trace");
+      track("sample_open", { blueprint: activeAgentId });
+    });
   }
 
   if (modal) {
@@ -371,11 +449,31 @@
 
   if (modalBookBtn) {
     modalBookBtn.addEventListener("click", function () {
-      var bp = activeSampleId;
+      var bp = activeAgentId;
       closeModal();
       jumpToAuditForm(bp);
     });
   }
+
+  /* ============================ DELEGATED CLICK HANDLER ============================ */
+  document.addEventListener("click", function (e) {
+    var agentCard = e.target.closest("[data-agent-open]");
+    if (agentCard) {
+      openAgentModal(agentCard.getAttribute("data-agent-open"));
+      return;
+    }
+
+    var expandCard = e.target.closest("[data-expand-card]");
+    if (expandCard) {
+      toggleExpandCard(expandCard);
+      return;
+    }
+
+    var ctaEl = e.target.closest("[data-cta]");
+    if (ctaEl) {
+      track("cta_click", { source_cta: ctaEl.getAttribute("data-cta") });
+    }
+  });
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
@@ -420,7 +518,7 @@
       ev.preventDefault();
 
       var gotcha = auditForm.querySelector('[name="_gotcha"]');
-      if (gotcha && gotcha.value) return; // honeypot
+      if (gotcha && gotcha.value) return;
 
       var valErr = document.getElementById("form-validation-error");
       var netErr = auditForm.querySelector(".capture-error");

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fleet — Custom AI Agents Built Into Your Existing Tools</title>
-  <meta name="description" content="Fleet is a B2B AI automation and agent engineering team. We build and deploy custom AI agents directly into your email, spreadsheets, ERP, CRM, and messaging tools—with human-in-the-loop approvals and ongoing reliability.">
+  <meta name="description" content="Fleet is a B2B AI automation and agent engineering team. We build and deploy custom AI agents directly into your email, spreadsheets, ERP, CRM, and messaging tools.">
   <meta name="theme-color" content="#FAFAF8">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Fleet — Custom AI Agents Built Into Your Existing Tools">
-  <meta property="og:description" content="We embed with operations-heavy teams to automate repetitive email, PDF, spreadsheet, CRM, and ERP work with production-grade AI agents.">
+  <meta property="og:description" content="We automate repetitive email, PDF, spreadsheet, ERP, and CRM work with production-grade AI agents.">
   <meta property="og:url" content="https://fleet.example.com/">
   <meta name="twitter:card" content="summary_large_image">
 
@@ -68,12 +68,10 @@
           aria-pressed="false"
           title="Toggle light/dark mode"
         >
-          <!-- Sun icon (shown in dark mode) -->
           <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
-          <!-- Moon icon (shown in light mode) -->
           <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
@@ -120,161 +118,143 @@
 
     <!-- ============================ 2. HERO ============================ -->
     <section class="scroll-mt-24 border-b border-border" aria-labelledby="hero-h1">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-20 sm:py-24 md:py-28 text-center">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-20 sm:py-24 md:py-28 text-center">
         <p class="eyebrow reveal">B2B AI Automation &amp; Agent Engineering</p>
         <h1 id="hero-h1" class="reveal mt-4">
-          Eliminate manual back-office work with custom AI agents built into your existing tools.
+          Custom AI agents built into your existing tools.
         </h1>
-        <p class="reveal mt-6 text-base sm:text-lg text-body max-w-2xl mx-auto">
-          We embed with operations-heavy teams to automate repetitive email, PDF, spreadsheet, CRM, and ERP workflows. Our engineering team handles discovery, integration, testing, and ongoing reliability—with zero new software for your team to learn.
+        <p class="reveal mt-5 text-base sm:text-lg text-body max-w-xl mx-auto">
+          We eliminate repetitive email, PDF, spreadsheet, ERP, and CRM work—engineered, integrated, and monitored by our team.
         </p>
-        <div class="reveal mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div class="reveal mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
           <a href="#contact" class="btn btn-primary w-full sm:w-auto" data-cta="hero_audit">Book a Workflow Audit</a>
           <a href="#solutions" class="btn btn-secondary w-full sm:w-auto" data-cta="hero_examples">See Example Agents</a>
         </div>
-        <p class="reveal mt-8 text-xs sm:text-sm text-muted">
-          Deploys directly into Gmail, Outlook, Excel, Google Sheets, ERPs, CRMs, Slack, and WhatsApp.
+        <p class="reveal mt-8 font-mono text-xs text-muted">
+          Gmail · Outlook · Excel · Sheets · ERP · CRM · Slack · WhatsApp
         </p>
       </div>
     </section>
 
-    <!-- ============================ 4. EXAMPLE DEPLOYMENTS ============================ -->
+    <!-- ============================ 3. EXAMPLE DEPLOYMENTS ============================ -->
     <section id="solutions" class="scroll-mt-24 border-b border-border" aria-labelledby="solutions-h2">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 md:py-24">
-        <div class="max-w-2xl mx-auto text-center">
-          <p class="eyebrow reveal">Production Blueprints</p>
-          <h2 id="solutions-h2" class="reveal mt-3">Example agents we customize and deploy</h2>
-          <p class="reveal mt-4 text-body">
-            Every engagement starts from battle-tested blueprints and is wired directly into your real systems, rules, and approval chains. Need something specific? We build custom agents for any repetitive computer-based workflow.
-          </p>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow reveal">Solutions</p>
+            <h2 id="solutions-h2" class="reveal mt-2">Example agents we customize &amp; deploy</h2>
+          </div>
+          <p class="reveal text-sm text-muted">Select any card for details &amp; sample trace.</p>
         </div>
 
-        <!-- Populated from data/content.js -->
-        <div id="solutions-grid" class="mt-12 grid md:grid-cols-2 gap-6"></div>
+        <!-- Compact tactile 3x2 grid populated from data/content.js -->
+        <div id="solutions-grid" class="mt-9 grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </div>
     </section>
 
-    <!-- ============================ 5. HOW WE WORK ============================ -->
+    <!-- ============================ 4. HOW WE WORK ============================ -->
     <section id="how-we-work" class="scroll-mt-24 border-b border-border bg-surface-alt/50" aria-labelledby="how-h2">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 md:py-24">
-        <div class="max-w-2xl mx-auto text-center">
-          <p class="eyebrow reveal">Engagement Model</p>
-          <h2 id="how-h2" class="reveal mt-3">How we take a workflow from manual to automated</h2>
-          <p class="reveal mt-4 text-body">
-            A structured, low-disruption engineering engagement—no multi-month consulting decks and no half-baked prototypes.
-          </p>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow reveal">How We Work</p>
+            <h2 id="how-h2" class="reveal mt-2">Audit, build, and scale in weeks</h2>
+          </div>
+          <p class="reveal text-sm text-muted">Tap any step to expand.</p>
         </div>
 
-        <!-- Populated from data/content.js -->
-        <div id="steps-grid" class="mt-12 grid md:grid-cols-3 gap-6"></div>
+        <!-- Compact expandable 3-step cards populated from data/content.js -->
+        <div id="steps-grid" class="mt-9 grid md:grid-cols-3 gap-5 items-start"></div>
       </div>
     </section>
 
-    <!-- ============================ 6. WHO WE WORK WITH (VERTICALS) ============================ -->
+    <!-- ============================ 5. WHO WE WORK WITH ============================ -->
     <section id="industries" class="scroll-mt-24 border-b border-border" aria-labelledby="industries-h2">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 md:py-24">
-        <div class="max-w-2xl mx-auto text-center">
-          <p class="eyebrow reveal">Who We Work With</p>
-          <h2 id="industries-h2" class="reveal mt-3">Built for lean teams buried in operational busywork</h2>
-          <p class="reveal mt-4 text-body">
-            We partner with non-IT knowledge-work businesses where skilled people spend hours every day moving information between inboxes, documents, and business software.
-          </p>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow reveal">Industries</p>
+            <h2 id="industries-h2" class="reveal mt-2">Built for operations-heavy teams</h2>
+          </div>
+          <p class="reveal text-sm text-muted">Tap an industry to see automated tasks.</p>
         </div>
 
-        <!-- Populated from data/content.js -->
-        <div id="verticals-grid" class="mt-12 grid md:grid-cols-2 gap-6"></div>
+        <!-- Compact expandable 2x2 grid populated from data/content.js -->
+        <div id="verticals-grid" class="mt-9 grid sm:grid-cols-2 gap-5 items-start"></div>
       </div>
     </section>
 
-    <!-- ============================ 7. BUILT FOR PRODUCTION ============================ -->
+    <!-- ============================ 6. BUILT FOR PRODUCTION ============================ -->
     <section id="production" class="scroll-mt-24 border-b border-border bg-surface-alt/50" aria-labelledby="production-h2">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 md:py-24">
-        <div class="max-w-2xl mx-auto text-center">
-          <p class="eyebrow reveal">Built for Production</p>
-          <h2 id="production-h2" class="reveal mt-3">Engineered for reliability, not demos</h2>
-          <p class="reveal mt-4 text-body">
-            AI tools fail in business operations when they guess quietly or break without warning. Every Fleet deployment enforces four production guarantees.
-          </p>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow reveal">Built for Production</p>
+            <h2 id="production-h2" class="reveal mt-2">Four engineering guarantees</h2>
+          </div>
+          <p class="reveal text-sm text-muted">Tap any guarantee for details.</p>
         </div>
 
-        <!-- Populated from data/content.js -->
-        <div id="guarantees-grid" class="mt-12 grid sm:grid-cols-2 gap-6"></div>
+        <!-- Compact expandable 2x2 grid populated from data/content.js -->
+        <div id="guarantees-grid" class="mt-9 grid sm:grid-cols-2 gap-5 items-start"></div>
       </div>
     </section>
 
-    <!-- ============================ 8. CONTACT / AUDIT REQUEST FORM ============================ -->
+    <!-- ============================ 7. CONTACT / AUDIT REQUEST FORM ============================ -->
     <section id="contact" class="scroll-mt-24" aria-labelledby="contact-h2">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 md:py-24">
-        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="max-w-2xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div class="text-center reveal">
+          <p class="eyebrow">Get Started</p>
+          <h2 id="contact-h2" class="mt-2">Book a Workflow Audit</h2>
+          <p class="mt-3 text-body">
+            Tell us which manual process wastes the most time. Our engineers reply within one business day.
+          </p>
+        </div>
 
-          <div class="lg:col-span-5 reveal">
-            <p class="eyebrow">Start With a Workflow Audit</p>
-            <h2 id="contact-h2" class="mt-3">Tell us where your team loses hours every week</h2>
-            <p class="mt-4 text-body">
-              Share your highest-friction manual process. Our engineering team will review it and reply within one business day to schedule a focused 30-minute discovery call.
-            </p>
-            <ul class="mt-8 space-y-3 text-sm text-body">
-              <li class="flex items-start gap-3">
-                <span class="text-success font-bold mt-0.5" aria-hidden="true">✓</span>
-                <span>No commitment or software migration required</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-success font-bold mt-0.5" aria-hidden="true">✓</span>
-                <span>Speak directly with the engineers who build your agents</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-success font-bold mt-0.5" aria-hidden="true">✓</span>
-                <span>Clear ROI estimate and 1-week audit scope before any build</span>
-              </li>
-            </ul>
-          </div>
+        <div class="mt-8 reveal card p-6 sm:p-8">
+          <form id="audit-form" class="capture-form space-y-4" data-source="workflow_audit" novalidate>
+            <input type="hidden" name="source_cta" value="workflow_audit">
+            <input type="hidden" name="_subject" value="New Workflow Audit Request — Fleet">
+            <input type="hidden" name="interested_blueprint" id="field-blueprint" value="">
+            <input type="hidden" name="utm_source" value="" data-utm="utm_source">
+            <input type="hidden" name="utm_campaign" value="" data-utm="utm_campaign">
+            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
 
-          <div class="lg:col-span-7 reveal card p-6 sm:p-8">
-            <form id="audit-form" class="capture-form space-y-5" data-source="workflow_audit" novalidate>
-              <input type="hidden" name="source_cta" value="workflow_audit">
-              <input type="hidden" name="_subject" value="New Workflow Audit Request — Fleet">
-              <input type="hidden" name="interested_blueprint" id="field-blueprint" value="">
-              <input type="hidden" name="utm_source" value="" data-utm="utm_source">
-              <input type="hidden" name="utm_campaign" value="" data-utm="utm_campaign">
-              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
-
-              <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="field-name" class="block text-sm font-medium text-ink mb-1.5">Name</label>
-                  <input id="field-name" class="input" type="text" name="name" required autocomplete="name" placeholder="Jordan Patel">
-                </div>
-                <div>
-                  <label for="field-email" class="block text-sm font-medium text-ink mb-1.5">Work Email</label>
-                  <input id="field-email" class="input" type="email" name="email" required autocomplete="email" placeholder="jordan@company.com">
-                </div>
-              </div>
-
+            <div class="grid sm:grid-cols-2 gap-4">
               <div>
-                <label for="field-company" class="block text-sm font-medium text-ink mb-1.5">Company &amp; Industry</label>
-                <input id="field-company" class="input" type="text" name="company_industry" required autocomplete="organization" placeholder="e.g., Brightpath Logistics — Freight &amp; 3PL">
+                <label for="field-name" class="block text-sm font-medium text-ink mb-1.5">Name</label>
+                <input id="field-name" class="input" type="text" name="name" required autocomplete="name" placeholder="Jordan Patel">
               </div>
-
               <div>
-                <label for="field-workflow" class="block text-sm font-medium text-ink mb-1.5">What manual workflow wastes the most time right now?</label>
-                <textarea id="field-workflow" class="input" name="workflow_pain" rows="4" required placeholder="e.g., Our ops team spends 15+ hours a week matching carrier PDF invoices to purchase orders and keying them into NetSuite…"></textarea>
+                <label for="field-email" class="block text-sm font-medium text-ink mb-1.5">Work Email</label>
+                <input id="field-email" class="input" type="email" name="email" required autocomplete="email" placeholder="jordan@company.com">
               </div>
-
-              <button type="submit" id="audit-submit-btn" class="btn btn-primary w-full" data-cta="form_submit">
-                Book a Workflow Audit
-              </button>
-
-              <p id="form-validation-error" class="text-sm text-redline hidden" role="alert" aria-live="polite"></p>
-              <p class="capture-error text-sm text-redline hidden" role="alert" aria-live="polite">
-                Something went wrong sending your request. Please try again or email us directly.
-              </p>
-            </form>
-
-            <div class="capture-success hidden py-6" role="status" aria-live="polite">
-              <p class="font-display font-semibold text-lg text-ink">Request received.</p>
-              <p class="mt-2 text-body">Our engineering team will review your workflow and reply within one business day.</p>
             </div>
-          </div>
 
+            <div>
+              <label for="field-company" class="block text-sm font-medium text-ink mb-1.5">Company &amp; Industry</label>
+              <input id="field-company" class="input" type="text" name="company_industry" required autocomplete="organization" placeholder="e.g., Brightpath Logistics — Freight &amp; 3PL">
+            </div>
+
+            <div>
+              <label for="field-workflow" class="block text-sm font-medium text-ink mb-1.5">What manual workflow wastes the most time right now?</label>
+              <textarea id="field-workflow" class="input" name="workflow_pain" rows="3" required placeholder="e.g., Matching carrier PDF invoices to purchase orders and keying them into our ERP…"></textarea>
+            </div>
+
+            <button type="submit" id="audit-submit-btn" class="btn btn-primary w-full" data-cta="form_submit">
+              Book a Workflow Audit
+            </button>
+
+            <p id="form-validation-error" class="text-sm text-redline hidden" role="alert" aria-live="polite"></p>
+            <p class="capture-error text-sm text-redline hidden" role="alert" aria-live="polite">
+              Something went wrong sending your request. Please try again or email us directly.
+            </p>
+          </form>
+
+          <div class="capture-success hidden py-4 text-center" role="status" aria-live="polite">
+            <p class="font-display font-semibold text-lg text-ink">Request received.</p>
+            <p class="mt-2 text-body">Our engineering team will review your workflow and reply within one business day.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -283,17 +263,12 @@
 
   <!-- ============================ FOOTER ============================ -->
   <footer class="border-t border-border bg-surface">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        <div>
-          <a href="#top" class="inline-flex items-center gap-2.5 font-display font-bold text-lg text-ink">
-            <span class="w-7 h-7 rounded-md bg-accent text-white inline-flex items-center justify-center text-sm font-bold" aria-hidden="true">F</span>
-            <span>Fleet</span>
-          </a>
-          <p class="mt-2 text-sm text-muted max-w-md">
-            B2B AI automation and agent engineering for operations-heavy teams.
-          </p>
-        </div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <a href="#top" class="inline-flex items-center gap-2 font-display font-bold text-base text-ink">
+          <span class="w-6 h-6 rounded-md bg-accent text-white inline-flex items-center justify-center text-xs font-bold" aria-hidden="true">F</span>
+          <span>Fleet</span>
+        </a>
 
         <nav class="flex flex-wrap items-center gap-5 text-sm text-body" aria-label="Footer">
           <a class="hover:text-ink transition-colors" href="#solutions">Solutions</a>
@@ -304,39 +279,73 @@
         </nav>
       </div>
 
-      <div class="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-muted">
+      <div class="mt-6 pt-5 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-muted">
         <p>© 2026 Fleet. B2B AI Automation &amp; Agent Engineering.</p>
-        <p id="privacy">We use your submission solely to respond to your audit request. Never sold or shared.</p>
+        <p id="privacy">Submissions are used solely to respond to your audit request.</p>
       </div>
     </div>
   </footer>
 
-  <!-- ==================== SAMPLE-RUN MODAL ==================== -->
+  <!-- ==================== AGENT DETAIL & SAMPLE-TRACE MODAL ==================== -->
   <div id="modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" data-modal-close></div>
     <div class="relative min-h-full flex items-end sm:items-center justify-center sm:p-6">
-      <div class="bg-panel border border-white/10 w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl">
-        <div class="flex items-center gap-2 px-4 py-3 border-b border-white/10">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span class="ml-2 font-mono text-xs text-panel-text/70">sample-trace.log — illustrative</span>
-          <button type="button" class="ml-auto text-panel-text hover:text-white px-2 py-1 text-lg leading-none" data-modal-close aria-label="Close sample run">✕</button>
+      <div class="bg-surface border border-border w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[90vh] shadow-2xl">
+
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-border">
+          <div id="modal-badge" class="inline-flex items-center gap-2 text-sm font-medium text-ink"></div>
+          <button type="button" class="btn-icon w-9 h-9 min-w-0 min-h-0" data-modal-close aria-label="Close details">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
-        <div class="p-5 overflow-y-auto">
-          <h2 id="modal-title" class="text-sm font-medium text-panel-text mb-3">
-            Sample trace — what <span data-modal-name class="text-white font-semibold">Triage</span> produces in production.
-          </h2>
-          <pre id="modal-body" class="overflow-x-auto font-mono text-panel-text text-xs sm:text-[13px] leading-relaxed whitespace-pre"></pre>
+        <!-- Modal Tabs (Overview / Sample Trace) -->
+        <div id="modal-tabs" class="flex items-center gap-2 px-5 pt-4" role="tablist" aria-label="Agent details">
+          <button type="button" role="tab" id="tab-overview" class="modal-tab" aria-selected="true" aria-controls="pane-overview">Overview</button>
+          <button type="button" role="tab" id="tab-trace" class="modal-tab" aria-selected="false" aria-controls="pane-trace">Sample Trace</button>
+        </div>
 
-          <div class="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p class="text-panel-text text-sm" data-modal-cta-text>Want a similar agent wired into your stack?</p>
-            <button type="button" id="modal-book-btn" class="btn btn-primary whitespace-nowrap">
-              Book a Workflow Audit
-            </button>
+        <!-- Modal Scrollable Content -->
+        <div class="p-5 overflow-y-auto space-y-5">
+          <!-- Overview Pane -->
+          <div id="pane-overview" role="tabpanel" aria-labelledby="tab-overview" class="space-y-4">
+            <h2 id="modal-title" class="text-lg sm:text-xl font-display font-semibold text-ink leading-snug"></h2>
+            <div id="modal-pipeline" class="flex flex-wrap items-center gap-1.5 font-mono text-xs"></div>
+            <ul id="modal-outcomes" class="space-y-2.5 text-sm text-body"></ul>
+            <p id="modal-footnote" class="text-xs text-muted hidden"></p>
+            <div id="modal-live-wrap" class="hidden pt-1">
+              <a id="modal-live-link" href="trial.html" class="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline underline-offset-4">
+                Try live trace →
+              </a>
+            </div>
+          </div>
+
+          <!-- Sample Trace Pane -->
+          <div id="pane-trace" role="tabpanel" aria-labelledby="tab-trace" class="hidden">
+            <div class="bg-panel rounded-xl border border-white/10 overflow-hidden">
+              <div class="flex items-center gap-2 px-4 py-2.5 border-b border-white/10">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="ml-2 font-mono text-xs text-panel-text/70">sample-trace.log — illustrative</span>
+              </div>
+              <pre id="modal-trace-body" class="p-4 overflow-x-auto font-mono text-panel-text text-xs sm:text-[13px] leading-relaxed whitespace-pre"></pre>
+            </div>
           </div>
         </div>
+
+        <!-- Modal Footer -->
+        <div class="px-5 py-4 border-t border-border bg-surface-alt/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-sm text-muted" id="modal-cta-text">Want this customized for your tools?</p>
+          <button type="button" id="modal-book-btn" class="btn btn-primary whitespace-nowrap text-sm px-4 py-2.5">
+            Book a Workflow Audit
+          </button>
+        </div>
+
       </div>
     </div>
   </div>
