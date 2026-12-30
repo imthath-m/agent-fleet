@@ -53,6 +53,7 @@ def test_run_all_live_writes_contract(fake_live, tmp_path):
     on_disk = json.loads((out / "summary.json").read_text())
     assert on_disk["mode"] == "live"
     assert set(on_disk["suites"]) == set(SUITE_NAMES)
+    assert str(tmp_path) not in (out / "summary.json").read_text()  # no local paths
     assert {"model", "judge_model", "run_at", "git_sha", "usage"} <= set(on_disk)
     assert set(on_disk["usage"]) == {"calls", "input_tokens", "output_tokens", "cost_usd"}
     assert on_disk["usage"]["calls"] > 0
@@ -172,3 +173,15 @@ def test_summary_records_provider_and_uses_its_prices(monkeypatch, tmp_path):
     assert summary["provider"] == "openai"
     assert summary["usage"]["cost_usd"] == pytest.approx(0.10 * summary["usage"]["calls"])
     assert json.loads((tmp_path / "d" / "summary.json").read_text())["provider"] == "openai"
+
+
+@pytest.mark.parametrize("limit", ["0", "-1"])
+def test_limit_below_one_is_rejected_before_any_client(monkeypatch, tmp_path, capsys, limit):
+    monkeypatch.setattr(live, "build_live_client", lambda: pytest.fail("client was built"))
+    with pytest.raises(SystemExit) as exc:
+        main(["--live", "--out", str(tmp_path), f"--limit={limit}"])
+    assert exc.value.code == 2
+    assert "at least 1" in capsys.readouterr().err
+    with pytest.raises(ValueError, match="at least 1"):
+        live.run_all(True, tmp_path, limit=int(limit))
+    assert list(tmp_path.iterdir()) == []

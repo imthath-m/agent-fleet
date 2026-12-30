@@ -137,7 +137,7 @@ def _fail(metric: Any, exc: Exception) -> MetricResult:
 
 def _run_suite(name: str, suite: Any, limit: int | None) -> tuple[dict[str, Any], list[dict]]:
     """Score every example; a failure is recorded on its row, never raised."""
-    examples = suite.dataset.examples[:limit] if limit else suite.dataset.examples
+    examples = suite.dataset.examples[:limit] if limit is not None else suite.dataset.examples
     metrics = suite.metrics
     tracker = getattr(suite, "metric", None)  # escalation's confusion-matrix metric
     if tracker is not None:
@@ -232,7 +232,13 @@ def run_all(
     names: list[str] | None = None,
     limit: int | None = None,
 ) -> dict[str, Any]:
-    """Run the suites; return the summary dict. Only ``live`` writes files."""
+    """Run the suites; return the summary dict. Only ``live`` writes files.
+
+    ``limit`` must be at least 1: 0 or less would otherwise start a (paid) run of
+    a size nobody asked for.
+    """
+    if limit is not None and limit < 1:
+        raise ValueError(f"limit must be at least 1, got {limit}")
     names = names or list(SUITES)
     run_at = datetime.now(UTC)
     summary: dict[str, Any] = {"mode": "live" if live else "fake", "suites": {}}
@@ -282,7 +288,7 @@ def run_all(
         "suites": summary["suites"],
         "usage": total.to_dict(),
         "judge_usage": judge_usage.to_dict(),
-        "out_dir": str(out_dir),
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str) + "\n")
-    return summary
+    # For the caller only: a local path has no place in a committed results file.
+    return {**summary, "out_dir": str(out_dir)}

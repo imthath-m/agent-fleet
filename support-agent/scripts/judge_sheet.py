@@ -3,6 +3,8 @@
 Usage: uv run python scripts/judge_sheet.py results/<date> [--live] [--target 40]
 --live runs extra generated tickets through classify->resolve and the real judge,
 saving results/<date>/judge_pool.jsonl (calibration only; never part of a suite score).
+It never overwrites a sheet that holds labels, or (with --live) an existing paid pool:
+move the file away first if you really want to start again.
 """
 
 from __future__ import annotations
@@ -24,12 +26,14 @@ KB = ROOT / "data" / "kb" / "ubuntu_docs.jsonl"
 SHUFFLE_SEED = 13
 SHEET_COLS = ["item_id", "source", "ticket_subject", "ticket_text", "reference", "model_answer",
               "human_score", "human_pass", "human_notes"]
+HUMAN_COLS = ["human_score", "human_pass", "human_notes"]
 KEY_COLS = ["item_id", "judge_score", "judge_pass", "judge_reason"]
 
 README = """# Judge check: labelling rubric
 
-Fill the last three columns of `judge_sheet.csv` for every row. Do not open `judge_key.csv`
-until you are done (it holds the LLM judge's scores).
+Fill the last three columns of `judge_sheet.csv` for every row. Until you are done, do not
+open the other files in this folder: `judge_key.csv`, `resolution.jsonl`, `judge_pool.jsonl` and
+`error_analysis.md` all show the LLM judge's scores, so labelling is blind only if you skip them.
 
 - `human_score`: 0, 0.25, 0.5, 0.75 or 1
   - 0 = wrong, unrelated, or harmful
@@ -79,9 +83,9 @@ def pick_tickets(tickets: list[dict[str, Any]], n: int) -> list[dict[str, Any]]:
 def run_pool(results_dir: Path, n: int) -> list[dict[str, Any]]:
     from spine.eval.metrics import LlmJudge
     from spine.logging import get_logger
-    from triage.eval.live import build_live_client
 
     from triage.classifier import classify
+    from triage.eval.live import build_live_client
     from triage.kb import load_kb
     from triage.resolver import resolve
     from triage.schemas import Ticket
@@ -144,6 +148,19 @@ def write_csv(path: Path, cols: list[str], rows: list[dict[str, Any]]) -> None:
         w.writerows(rows)
 
 
+def sheet_is_blank(path: Path) -> bool:
+    """True only if `path` is one of our sheets with every human column empty.
+
+    Anything unrecognised (say, a spreadsheet app re-saved it with `;`) counts as
+    labelled, so the doubt never costs anyone their labels.
+    """
+    with path.open(newline="", encoding="utf-8-sig", errors="replace") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != SHEET_COLS:
+            return False
+        return all(not (r[c] or "").strip() for r in reader for c in HUMAN_COLS)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("results_dir", type=Path)
@@ -156,6 +173,17 @@ def main(argv: list[str] | None = None) -> int:
     if not res_rows:
         print(f"error: {d / 'resolution.jsonl'} missing or empty", file=sys.stderr)
         return 2
+    # Both checks run before any model call, so a refused run costs nothing.
+    sheet_path, pool_path = d / "judge_sheet.csv", d / "judge_pool.jsonl"
+    if sheet_path.exists() and not sheet_is_blank(sheet_path):
+        print(f"error: {sheet_path} already holds labels (or was edited); not overwriting it. "
+              "Move it away first to build a new sheet.", file=sys.stderr)
+        return 2
+    if args.live and pool_path.exists() and pool_path.stat().st_size > 0:
+        print(f"error: {pool_path} already holds paid results; not overwriting it. Drop --live "
+              "to reuse them, or move the file away first to pay for a new pool.",
+              file=sys.stderr)
+        return 2
     if args.live:
         try:
             pool = run_pool(d, max(0, args.target - len(res_rows)))
@@ -163,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {e}", file=sys.stderr)
             return 2
     else:
-        pool = read_jsonl(d / "judge_pool.jsonl")
+        pool = read_jsonl(pool_path)
 
     items = [("resolution", r) for r in res_rows] + [("pool", r) for r in pool]
     usable = [(s, r) for s, r in items if not r.get("error") and r.get("prediction")
@@ -171,10 +199,10 @@ def main(argv: list[str] | None = None) -> int:
     n_err = len(items) - len(usable)
     pairs = [to_item(r, s) for s, r in usable]
     random.Random(SHUFFLE_SEED).shuffle(pairs)
-    write_csv(d / "judge_sheet.csv", SHEET_COLS, [p[0] for p in pairs])
+    write_csv(sheet_path, SHEET_COLS, [p[0] for p in pairs])
     write_csv(d / "judge_key.csv", KEY_COLS, [p[1] for p in pairs])
     (d / "judge_sheet_README.md").write_text(README)
-    print(f"wrote {len(pairs)} items to {d / 'judge_sheet.csv'} (key: judge_key.csv)")
+    print(f"wrote {len(pairs)} items to {sheet_path} (key: judge_key.csv)")
     if len(pairs) < args.target:
         print(f"!!! WARNING: only {len(pairs)} items, fewer than the {args.target} target "
               f"({n_err} excluded for errors/missing judge). "

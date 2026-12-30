@@ -133,7 +133,7 @@ Examples (up to 5):
 
 Failure patterns:
 
-- 8x grounding fail
+- 8x empty answer (withheld or unresolved; reason not recorded)
 
 Tags of failing examples: users_permissions (3), networking (2), hardware (2), packaging (1)
 

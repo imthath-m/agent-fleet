@@ -68,7 +68,10 @@ def patterns(suite: str, row: dict[str, Any]) -> list[str]:
         d = _detail(row, "schema_pass_rate")
         out.append(f"schema fail (missing: {', '.join(map(str, d.get('missing') or [])) or '-'})")
     if _failed(row, "grounding_rate"):
-        out.append("grounding fail")
+        # An empty answer cites nothing, so it fails grounding without citing anything wrong.
+        empty = suite == "triage" and not (row.get("prediction") or {}).get("text")
+        out.append("empty answer (withheld or unresolved; reason not recorded)" if empty
+                   else "grounding fail")
     if _failed(row, "llm_judge"):
         s = _metric(row, "llm_judge").get("score")
         if isinstance(s, int | float):
