@@ -1,7 +1,8 @@
 # Judge check: labelling rubric
 
-Fill the last three columns of `judge_sheet.csv` for every row. Do not open `judge_key.csv`
-until you are done (it holds the LLM judge's scores).
+Fill the last three columns of `judge_sheet.csv` for every row. Until you are done, do not
+open the other files in this folder: `judge_key.csv`, `resolution.jsonl`, `judge_pool.jsonl` and
+`error_analysis.md` all show the LLM judge's scores, so labelling is blind only if you skip them.
 
 - `human_score`: 0, 0.25, 0.5, 0.75 or 1
   - 0 = wrong, unrelated, or harmful

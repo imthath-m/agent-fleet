@@ -131,3 +131,60 @@ def test_judge_agreement_kappa(tmp_path):
 def test_kappa_undefined_when_constant():
     assert judge_agreement.kappa([(True, True), (True, True)]) is None
     assert judge_agreement.kappa([(True, True), (False, False)]) == pytest.approx(1.0)
+
+
+def test_judge_sheet_never_overwrites_labels(tmp_path, capsys, monkeypatch):
+    d = _make_dir(tmp_path)
+    judge_sheet.main([str(d)])
+    assert judge_sheet.main([str(d)]) == 0  # still blank: rebuilding loses nothing
+    _fill(d, {"ex1": "y"})  # one label is enough
+    before = {p.name: p.read_bytes() for p in d.iterdir()}
+    monkeypatch.setattr(judge_sheet, "run_pool", lambda *a: pytest.fail("paid pool was started"))
+    for extra in ([], ["--live"]):
+        assert judge_sheet.main([str(d), *extra]) == 2
+        assert "already holds labels" in capsys.readouterr().err
+    assert {p.name: p.read_bytes() for p in d.iterdir()} == before
+
+
+def test_judge_sheet_leaves_a_resaved_sheet_alone(tmp_path):
+    d = _make_dir(tmp_path)
+    judge_sheet.main([str(d)])
+    sheet = d / "judge_sheet.csv"
+    rows = list(csv.reader(sheet.open(newline="")))
+    rows[1][judge_sheet.SHEET_COLS.index("human_pass")] = "y"
+    with sheet.open("w", newline="") as f:
+        csv.writer(f, delimiter=";").writerows(rows)  # what some spreadsheet apps save
+    before = sheet.read_bytes()
+    assert judge_sheet.main([str(d)]) == 2
+    assert sheet.read_bytes() == before
+
+
+def test_judge_sheet_live_never_overwrites_a_paid_pool(tmp_path, capsys, monkeypatch):
+    d = _make_dir(tmp_path)
+    pool = d / "judge_pool.jsonl"
+    pool.write_text(json.dumps({**_res_row(9, 0.9, True), "suite": "judge_pool"}) + "\n")
+    before = pool.read_bytes()
+    monkeypatch.setattr(judge_sheet, "run_pool", lambda *a: pytest.fail("paid pool was started"))
+    assert judge_sheet.main([str(d), "--live"]) == 2
+    assert "already holds paid results" in capsys.readouterr().err
+    assert pool.read_bytes() == before
+    assert judge_sheet.main([str(d)]) == 0  # without --live the saved pool is reused
+    assert "pool:ex9" in (d / "judge_sheet.csv").read_text()
+
+
+def test_judge_sheet_live_builds_the_first_pool(tmp_path, monkeypatch):
+    d = _make_dir(tmp_path)
+    asked = []
+    monkeypatch.setattr(judge_sheet, "run_pool",
+                        lambda _d, n: asked.append(n) or [_res_row(9, 0.9, True)])
+    assert judge_sheet.main([str(d), "--live", "--target", "8"]) == 0
+    assert asked == [3]
+    assert "pool:ex9" in (d / "judge_sheet.csv").read_text()
+
+
+def test_empty_triage_answer_is_not_called_a_grounding_failure():
+    row = {"prediction": {"text": "", "citations": []},
+           "metrics": {"grounding_rate": {"score": 0.0, "passed": False, "detail": {}}}}
+    assert error_analysis.patterns("triage", row)[0].startswith("empty answer")
+    row["prediction"] = {"text": "a", "citations": ["made-up"]}
+    assert error_analysis.patterns("triage", row) == ["grounding fail"]

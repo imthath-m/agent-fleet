@@ -80,6 +80,5 @@
     "input_tokens": 7700,
     "output_tokens": 3084,
     "cost_usd": 0.002312
-  },
-  "out_dir": "/home/user/agent-fleet/support-agent/results/2026-11-14"
+  }
 }

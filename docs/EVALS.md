@@ -285,142 +285,9 @@ The 10/18 reading is arithmetic on the row count, not stated in a file.
 
 Code: `src/triage/eval/live.py`, `src/triage/eval/__main__.py`,
 `shared-infra/src/spine/models_anthropic.py`. The live path is covered by offline
-tests with a mocked transport and a stand-in client. The first real run was made on 2026-11-14 with the OpenAI client (results below).
+tests with a mocked transport and a stand-in client. The first real run was made
+on 2026-11-14 with the OpenAI client (results below).
 The Anthropic client has not been exercised against the real API.
-
-Run (from `support-agent/`):
-  `uv run python scripts/generate_tickets.py --seed 7 --n 80 [--out PATH]`
-  Defaults: seed 7, n 80, out `data/generated/tickets.jsonl`.
-- Committed output: `data/generated/tickets.jsonl`, 80 rows, from commit
-  `e806e80` (6.1). The commit's `--seed`/`--n` are not recorded beyond the
-  defaults and the task's verify line (`--seed 7 --n 80`).
-- Consumption today: no eval suite, test or workflow reads
-  `data/generated/tickets.jsonl` (the script docstring says the same). The only
-  reader found is `scripts/judge_sheet.py` (section 5), for the judge-check pool.
-
-## 4. CI gate
-
-Workflow: `.github/workflows/support-agent-ci.yml` (and `spine-ci.yml` for the
-shared library). It triggers on push and pull_request touching `support-agent/**`,
-`shared-infra/**` or the workflow file. Python 3.11, `uv`, working dir
-`support-agent`. Steps: `uv sync`, `uv run ruff check`, `uv run pytest`, then
-five gates. No secrets or env vars are referenced.
-
-```
-uv run python -m spine.eval gate --suite triage.eval.suites:<factory> --baseline baselines/<name>.json
-```
-
-| Gate | Factory | Baseline |
-| --- | --- | --- |
-| classification | `build_classification_suite` | `baselines/classification.json` |
-| resolution | `build_resolution_suite` | `baselines/resolution.json` |
-| actions | `build_actions_suite` | `baselines/actions.json` |
-| escalation | `build_escalation_suite` | `baselines/escalation.json` |
-| triage | `build_triage_suite` | `baselines/triage.json` |
-
-### Rule (`shared-infra/src/spine/eval/gate.py`)
-
-- For each metric **in the baseline**: `delta = current - baseline`; fail if
-  `delta < -threshold`. Default `DEFAULT_THRESHOLD = 0.01`; override with
-  `--threshold`.
-- A metric missing from the current run counts as `0.0`, so it fails.
-- Metrics that exist only in the current run are not checked.
-- Improvements never fail. Exit code 0 pass, 1 regression.
-- There is no absolute floor in the gate. A baseline of 0.5 gates at 0.49.
-- Absolute floors exist only in tests (`support-agent/tests/`):
-
-| Test file | Floors |
-| --- | --- |
-| `test_eval_classification.py` | `MIN_FIELD_ACCURACY = 0.90`, `MIN_EXAMPLES = 15` |
-| `test_eval_resolution.py` | `MIN_GROUNDING_RATE = 0.90`, `MIN_LLM_JUDGE = 0.70`, `MIN_EXAMPLES = 15` |
-| `test_eval_actions.py` | `MIN_TOOL_CALL_CORRECTNESS = 0.90` (also applied to `field_accuracy`), `MIN_EXAMPLES = 15` |
-| `test_eval_escalation.py` | `MIN_PRECISION = 0.80`, `MIN_RECALL = 0.90`, `MIN_EXAMPLES = 15`, positive share 0.2 to 0.5 |
-
-  There are no floors for the triage suite (its `grounding_rate` baseline is
-  below the 0.90 used for the resolution suite).
-
-### Refresh a baseline
-
-From `support-agent/`:
-
-```
-uv run python -m spine.eval baseline --suite triage.eval.suites:<factory> --out baselines/<name>.json
-```
-
-Then run the matching `gate` command, review the JSON diff, commit it. The
-baseline file is just `dataset_name`, `dataset_version`, `mean_scores`.
-Refreshing after a regression erases the signal, so the diff should be
-explained in the commit message.
-
-### Offline
-
-CI runs entirely on `FakeModelClient` with the committed KB
-(`data/kb/ubuntu_docs.jsonl`). No network, no API key, no GCP project. Live runs
-are not part of CI (section 5).
-
-## 5. Fake vs live
-
-### What the fake model is
-
-`support-agent/src/triage/fakes.py`; no model is called.
-
-- `classifier_responder`: ordered regex alternations over signal words in the
-  ticket text (for example `refund`/`invoice` give `billing`; `wifi`/`dns` give
-  `networking`). First matching label wins; fallbacks are `other`, `normal`,
-  `neutral`. Does not read ticket ids.
-- `resolver_responder`: concatenates every retrieved passage into
-  "Based on our documentation: ...". It does not reason; it copies the context.
-- `resolution_judge_client` (the fake "LLM judge"): **keyword overlap**, not an
-  LLM. Score = share of the reference answer's content words found in the
-  answer, rounded to 3 places. Because the fake answer copies the retrieved
-  context, `llm_judge` here measures whether retrieval surfaced the reference's
-  words.
-- Retrieval is an in-memory substring-scoring retriever over 382 chunks.
-
-### What the fake baselines prove and do not prove
-
-- They are a regression harness: they fail when pipeline plumbing, retrieval,
-  rules, schemas or a fake responder change in a way that moves a score.
-- They are **not** a quality measure of any language model. The fake and the
-  labels were developed together in the same repo, so agreement is partly by
-  construction.
-- `llm_judge` 0.8486 is a keyword-overlap number. It says nothing about how a
-  real judge would grade real answers.
-- Rule-based parts (`plan_actions`, escalation rules, retriever, grounding) are
-  real code under test, but only on 15 to 18 tickets.
-
-### Fake baseline (committed, CI-gated)
-
-Exact values from `support-agent/baselines/*.json`.
-
-| Suite | Metric | Value | Source file |
-| --- | --- | --- | --- |
-| classification | `schema_pass_rate` | 1.0 | `baselines/classification.json` |
-| classification | `field_accuracy` | 0.9722222222222222 | `baselines/classification.json` |
-| resolution | `grounding_rate` | 1.0 | `baselines/resolution.json` |
-| resolution | `llm_judge` | 0.8485555555555555 | `baselines/resolution.json` |
-| resolution | `schema_pass_rate` | 1.0 | `baselines/resolution.json` |
-| actions | `tool_call_correctness` | 1.0 | `baselines/actions.json` |
-| actions | `field_accuracy` | 1.0 | `baselines/actions.json` |
-| escalation | `escalation_accuracy` | 0.9333333333333333 | `baselines/escalation.json` |
-| escalation | `escalation_precision` | 0.875 | `baselines/escalation.json` |
-| escalation | `escalation_recall` | 1.0 | `baselines/escalation.json` |
-| triage | `grounding_rate` | 0.5555555555555556 | `baselines/triage.json` |
-| triage | `schema_pass_rate` | 1.0 | `baselines/triage.json` |
-
-Reading the triage row: the 0.5556 follows from the suite design, in which
-escalated tickets are withheld and scored as uncited. It is the pipeline's
-"current behaviour", not a grounding failure (`build_triage_suite` docstring).
-The 10/18 reading is arithmetic on the row count, not stated in a file.
-
-### Live run
-
-Described per the spec for this PR. At the time of writing,
-`scripts/error_analysis.py`, `scripts/judge_sheet.py` and
-`scripts/judge_agreement.py` existed in the working tree. `src/triage/eval/live.py`,
-a `triage.eval` `__main__.py` and `spine/models_anthropic.py` did **not** yet, so
-the `--live` runner and model client below are described from the spec only and
-are unverified. `error_analysis.py` also has an `--allow-fake` flag.
 
 Run (from `support-agent/`):
 
@@ -452,6 +319,8 @@ ANTHROPIC_API_KEY=... uv run python -m triage.eval --live
   passed as `reasoning_effort`. An empty reply with `finish_reason=length` (cap
   eaten by hidden reasoning) is an error row, not an empty answer.
 - Without `--live` it runs the fake model and writes nothing.
+- `--limit N` runs only the first N examples per suite. N must be at least 1; 0
+  or less is rejected before any call, so it cannot start a full paid run.
 - In live mode the resolution suite uses the real `LlmJudge` prompt
   (`DEFAULT_JUDGE_TEMPLATE`) with the live model, instead of the keyword fake.
 - Output: `support-agent/results/<YYYY-MM-DD>/summary.json` plus
@@ -480,7 +349,13 @@ uv run python scripts/judge_sheet.py results/<date> --live
 - `--live` runs the generated tickets through classify, resolve and the real
   judge and saves `judge_pool.jsonl` (per the script docstring: calibration
   only).
+- Rerunning never overwrites a sheet that holds labels, and `--live` never
+  overwrites an existing `judge_pool.jsonl` (paid results). It exits 2 before any
+  model call; move the file away to start again.
 - Judge scores are withheld into `judge_key.csv` to avoid anchoring the human.
+  They also appear in `resolution.jsonl`, `judge_pool.jsonl` and
+  `error_analysis.md` in the same folder, so labelling is blind only if the
+  labeller leaves those files closed.
 - A human fills `human_score` (0, 0.25, 0.5, 0.75 or 1) and `human_pass`
   (`y`/`n`) per the rubric the script writes, then:
 
@@ -495,8 +370,6 @@ uv run python scripts/judge_agreement.py results/<date>
 ### Live results
 
 Separate from the fake table above.
-
-<!-- LIVE_RESULTS_TABLE -->
 
 Source: `support-agent/results/2026-11-14/summary.json`. Single run, 2026-11-14T12:46:38+00:00, provider `openai`, model and judge `gpt-6-luna`, git `60dc927`.
 Usage: 168 calls, 84207 input tokens, 35697 output tokens, cost $0.0263 (computed from the price table in `models_openai.py`; token counts are from the API).
@@ -516,6 +389,11 @@ Examples per suite: classification 18, resolution 18, actions 15, escalation 15,
 | escalation | `escalation_recall` | 1.0000 |
 | triage | `grounding_rate` | 0.5556 |
 | triage | `schema_pass_rate` | 1.0000 |
+
+Reading the triage row: all 8 failing rows in `triage.jsonl` have an empty answer
+and no citations. None cites a wrong or missing doc. The suite returns an empty
+answer when the pipeline withholds a ticket or cannot resolve it (`build_triage_suite`);
+the rows do not record which of the two happened.
 
 Why the two tables are not directly comparable
 - Different judge: keyword overlap (fake) vs a real model prompt (live).

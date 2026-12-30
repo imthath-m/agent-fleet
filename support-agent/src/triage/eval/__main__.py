@@ -26,12 +26,19 @@ def _print_table(summary: dict) -> None:
             print(f"  {metric:<28}{score:.3f}{extra}")
 
 
+def _positive_int(value: str) -> int:
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {n}")
+    return n
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="triage.eval")
     parser.add_argument("--live", action="store_true", help="use the real model API")
     parser.add_argument("--out", type=Path, default=RESULTS_DIR, help="results root (live only)")
     parser.add_argument("--suite", nargs="+", choices=list(SUITES), help="suites to run")
-    parser.add_argument("--limit", type=int, help="only the first N examples per suite")
+    parser.add_argument("--limit", type=_positive_int, help="first N examples per suite, N >= 1")
     args = parser.parse_args(argv)
 
     try:
